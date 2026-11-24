@@ -131,6 +131,23 @@ namespace AssetLog.Api.Services.OrderService
                     throw new InvalidOperationException("O aprovador tem de pertencer ao departamento de IT com perfil Manager ou Employee.");
                 }
 
+                if (targetStatus == StatusEnum.RETURNED && previousStatus != StatusEnum.ONGOING)
+                {
+                    throw new InvalidOperationException("O pedido apenas pode ser marcado como devolvido (RETURNED) quando está em uso (ONGOING).");
+                }
+
+                if (targetStatus == StatusEnum.RETURNREJECTED && previousStatus != StatusEnum.RETURNED)
+                {
+                    throw new InvalidOperationException("A devolução apenas pode ser rejeitada (RETURNREJECTED) após o material ter sido marcado como devolvido (RETURNED).");
+                }
+
+                if (targetStatus == StatusEnum.CLOSED &&
+                    previousStatus != StatusEnum.RETURNED &&
+                    previousStatus != StatusEnum.APPROVED)
+                {
+                    throw new InvalidOperationException("O pedido apenas pode ser fechado (CLOSED) após os itens devolvidos (RETURNED) estarem em boas condições, ou se for fechado diretamente após aprovação (APPROVED).");
+                }
+
                 order.ApproverId = approver.Id;
                 order.Approver = approver;
             }
@@ -183,12 +200,20 @@ namespace AssetLog.Api.Services.OrderService
             }
             else if (targetStatus == StatusEnum.RETURNED && previousStatus != StatusEnum.RETURNED)
             {
+                notificationMessage = $"Order #{order.Id} items were returned and status updated to {targetStatus} by {approver.Name}.";
+            }
+            else if (targetStatus == StatusEnum.CLOSED &&
+                     previousStatus != StatusEnum.CLOSED &&
+                     (previousStatus == StatusEnum.RETURNED || previousStatus == StatusEnum.APPROVED))
+            {
                 foreach (var item in order.OrderItems)
                 {
                     item.Equipment.Stock += item.Quantity;
                 }
 
-                notificationMessage = $"Order #{order.Id} items were returned and status updated to {targetStatus}.";
+                notificationMessage = previousStatus == StatusEnum.RETURNED
+                    ? $"Order #{order.Id} items were verified in good condition, stock replenished, and status updated to {targetStatus} by {approver.Name}."
+                    : $"Order #{order.Id} was closed before delivery, stock replenished, and status updated to {targetStatus} by {approver.Name}.";
             }
             else
             {
