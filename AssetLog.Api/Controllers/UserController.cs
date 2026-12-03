@@ -68,7 +68,7 @@ public class UsersController(IUserService userService, IEquipmentService equipme
     // POST /users ->  create user
     [HttpPost]
     [Authorize()]
-    [AllowAnonymous]
+    //[AllowAnonymous]
     public async Task<IActionResult> CreateUser(CreateUserDto newUser)
     {
         var user = await userService.CreateUser(newUser);

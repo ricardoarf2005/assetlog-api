@@ -1,4 +1,4 @@
-using AssetLog.Api.Data;
+﻿using AssetLog.Api.Data;
 using AssetLog.Api.Models;
 using AssetLog.Api.Models.Enums;
 using AssetLog.Api.Repositories.EquipmentRepository;
@@ -79,22 +79,27 @@ using (var scope = app.Services.CreateScope())
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
 
-    if (!await context.Users.AnyAsync())
+    async Task SeedUser(string name, string email, RoleEnum role, DepartmentEnum dept, TypeOfContractEnum contract)
     {
-        var hasher = new PasswordHasher<User>();
-        var admin = new User
+        if (await context.Users.AnyAsync(u => u.Email == email)) return;
+        context.Users.Add(new User
         {
-            Name = "admin",
-            Email = "admin@example.com",
-            Role = RoleEnum.MANAGER,
-            Department = DepartmentEnum.IT,
-            TypeOfContract = TypeOfContractEnum.PERMANENT
-        };
-        admin.PasswordHash = hasher.HashPassword(admin, "123");
-
-        context.Users.Add(admin);
-        await context.SaveChangesAsync();
+            Name = name,
+            Email = email,
+            Role = role,
+            Department = dept,
+            TypeOfContract = contract,
+            IsActive = true,
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword("123")
+        });
     }
+
+    await SeedUser("admin", "admin@example.com", RoleEnum.MANAGER, DepartmentEnum.IT, TypeOfContractEnum.PERMANENT);
+    await SeedUser("Ricardo Fernandes", "ricardo_fernandes@natixis.com", RoleEnum.EMPLOYEE, DepartmentEnum.HR, TypeOfContractEnum.PERMANENT);
+    await SeedUser("Beatriz Neves", "beatriz_neves@natixis.com", RoleEnum.MANAGER, DepartmentEnum.IT, TypeOfContractEnum.PERMANENT);
+    await SeedUser("Joana Araújo", "joana_araujo@natixis.com", RoleEnum.EMPLOYEE, DepartmentEnum.IT, TypeOfContractEnum.PERMANENT);
+    await SeedUser("Francisca Andrade", "francisca_andrade@natixis.com", RoleEnum.TRAINEE, DepartmentEnum.DEV, TypeOfContractEnum.TEMPORARY);
+    await context.SaveChangesAsync();
 }
 
 if (app.Environment.IsDevelopment())

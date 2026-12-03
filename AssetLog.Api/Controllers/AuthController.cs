@@ -14,7 +14,7 @@ using System.Security.Claims;
         {
             var user = await db.Users.SingleOrDefaultAsync(u => u.Email == dto.Email);
             if (user is null || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
-                return Unauthorized("Invalid credentials.");  
+                return Unauthorized("Invalid credentials.");
 
             return Ok(new { token = tokens.Generate(user), user.Id, user.Email, user.Role });
         }
