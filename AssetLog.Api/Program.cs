@@ -53,7 +53,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
         };
     });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("ItManager", policy =>
+        policy.RequireRole(RoleEnum.MANAGER.ToString())
+              .RequireClaim("department", DepartmentEnum.IT.ToString()));
 
 builder.Services.AddEndpointsApiExplorer(); 
 builder.Services.AddSwaggerGen(c =>
@@ -79,7 +82,7 @@ using (var scope = app.Services.CreateScope())
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
 
-    async Task SeedUser(string name, string email, RoleEnum role, DepartmentEnum dept, TypeOfContractEnum contract)
+    async Task SeedUser(string name, string email, RoleEnum role, DepartmentEnum dept, TypeOfContractEnum contract, DateTime? endDate = null)
     {
         if (await context.Users.AnyAsync(u => u.Email == email)) return;
         context.Users.Add(new User
@@ -87,6 +90,7 @@ using (var scope = app.Services.CreateScope())
             Name = name,
             Email = email,
             Role = role,
+            EndDate = endDate ?? DateTime.MaxValue,
             Department = dept,
             TypeOfContract = contract,
             IsActive = true,
@@ -97,8 +101,8 @@ using (var scope = app.Services.CreateScope())
     await SeedUser("admin", "admin@example.com", RoleEnum.MANAGER, DepartmentEnum.IT, TypeOfContractEnum.PERMANENT);
     await SeedUser("Ricardo Fernandes", "ricardo_fernandes@natixis.com", RoleEnum.EMPLOYEE, DepartmentEnum.HR, TypeOfContractEnum.PERMANENT);
     await SeedUser("Beatriz Neves", "beatriz_neves@natixis.com", RoleEnum.MANAGER, DepartmentEnum.IT, TypeOfContractEnum.PERMANENT);
+    await SeedUser("Francisca Andrade", "francisca_andrade@natixis.com", RoleEnum.TRAINEE, DepartmentEnum.DEV, TypeOfContractEnum.TEMPORARY, DateTime.UtcNow.AddYears(1));
     await SeedUser("Joana Araújo", "joana_araujo@natixis.com", RoleEnum.EMPLOYEE, DepartmentEnum.IT, TypeOfContractEnum.PERMANENT);
-    await SeedUser("Francisca Andrade", "francisca_andrade@natixis.com", RoleEnum.TRAINEE, DepartmentEnum.DEV, TypeOfContractEnum.TEMPORARY);
     await context.SaveChangesAsync();
 }
 
