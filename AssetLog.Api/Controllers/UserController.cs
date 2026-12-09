@@ -12,11 +12,12 @@ namespace AssetLog.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = "MANAGER")]
+[Authorize]
 public class UsersController(IUserService userService, IEquipmentService equipmentService) : ControllerBase
 {
     // GET /users ->  users
     [HttpGet()]
+    [Authorize(Roles = "MANAGER")]
     public async Task<ActionResult<List<UserDto>>> GetUsers(
         CancellationToken cancellationToken)
     {
@@ -26,8 +27,6 @@ public class UsersController(IUserService userService, IEquipmentService equipme
 
     // GET /users/me ->  my user info
     [HttpGet("me")]
-    [Authorize()]
-    [AllowAnonymous]
     public async Task<ActionResult<List<UserDto>>> GetMyUser(
         CancellationToken cancellationToken)
     {
@@ -41,6 +40,7 @@ public class UsersController(IUserService userService, IEquipmentService equipme
 
     // GET /users/{userid} ->  user id
     [HttpGet("{userId:int}")]
+    [Authorize(Roles = "MANAGER")]
     public async Task<ActionResult<UserDto>> GetUserId(
         [FromRoute] int userId,
         CancellationToken cancellationToken)
@@ -51,8 +51,6 @@ public class UsersController(IUserService userService, IEquipmentService equipme
 
     // GET /users/me/material-em-posse 
     [HttpGet("me/material-em-posse")]
-    [Authorize()]
-    [AllowAnonymous]
     public async Task<ActionResult<EquipmentDto>> GetEquipmentByUserId(
         CancellationToken cancellationToken)
     {
@@ -67,8 +65,7 @@ public class UsersController(IUserService userService, IEquipmentService equipme
 
     // POST /users ->  create user
     [HttpPost]
-    [Authorize()]
-    //[AllowAnonymous]
+    [Authorize(Roles = "MANAGER")]
     public async Task<IActionResult> CreateUser(CreateUserDto newUser)
     {
         try
@@ -84,6 +81,7 @@ public class UsersController(IUserService userService, IEquipmentService equipme
 
     // PUT /users/{userId} ->  update user
     [HttpPut("{userId:int}")]
+    [Authorize(Roles = "MANAGER")]
     public async Task<IActionResult> UpdateUser(int userId, UserDto updatedUser)
     {
         try
@@ -103,6 +101,7 @@ public class UsersController(IUserService userService, IEquipmentService equipme
 
     // DELETE /users/{userId} ->  delete user
     [HttpDelete("{userId:int}")]
+    [Authorize(Roles = "MANAGER")]
     public async Task<IActionResult> DeleteUser(int userId)
     {
         var currentUserClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);

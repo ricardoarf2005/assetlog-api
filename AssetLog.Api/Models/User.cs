@@ -8,7 +8,6 @@ namespace AssetLog.Api.Models
         public String Name { get; set; } = string.Empty;
         public String Email { get; set; } = string.Empty;
         public RoleEnum Role { get; set; } 
-        //TODO: Hash the password
         public String PasswordHash { get; set; } = string.Empty;
         public DepartmentEnum Department { get; set; }
         public bool IsActive { get; set; }
